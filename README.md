@@ -65,8 +65,16 @@ Alternatively, set them in the server's `settings.local.php`, e.g.
 
 ## Installation
 
+Add this repository to your project's `composer.json` and require it:
+
+```json
+"repositories": [
+    {"type": "vcs", "url": "https://github.com/eaudeweb/raven_edw.git"}
+]
 ```
-composer require <vendor>/raven_edw
+
+```
+composer require eaudeweb/raven_edw
 drush en raven_edw
 drush cex
 ```
