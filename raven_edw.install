@@ -1,0 +1,61 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Raven EdW.
+ */
+
+/**
+ * Implements hook_install().
+ *
+ * Applies the recommended Raven settings once. They stay editable, and are
+ * exported with the site's configuration like any other change.
+ */
+function raven_edw_install(bool $is_syncing): void {
+  // Configuration imports bring their own raven.settings.
+  if ($is_syncing) {
+    return;
+  }
+
+  $config = \Drupal::configFactory()->getEditable('raven.settings');
+  $settings = [
+    // Notices and below are expected application noise.
+    'log_levels' => [
+      'emergency' => TRUE,
+      'alert' => TRUE,
+      'critical' => TRUE,
+      'error' => TRUE,
+      'warning' => TRUE,
+      'notice' => FALSE,
+      'info' => FALSE,
+      'debug' => FALSE,
+    ],
+    'ignored_channels' => array_values(array_unique(array_merge(
+      $config->get('ignored_channels') ?? [],
+      // Crawlers and scanners, not application errors.
+      ['page not found', 'access denied'],
+    ))),
+    'ignored_messages' => array_values(array_unique(array_merge(
+      $config->get('ignored_messages') ?? [],
+      // Scanners submitting values that form validation already rejects.
+      [
+        'The submitted value %choice in the %name element is not allowed.',
+        'The submitted value type %type in the %name element is not allowed.',
+      ],
+    ))),
+    // A request logging more than this is a flood. The first events are
+    // enough to debug it, the rest only slow the request down.
+    'rate_limit' => 20,
+    'stack' => TRUE,
+    'fatal_error_handler' => TRUE,
+    'drush_error_handler' => TRUE,
+    // Personal data and secrets stay out of Sentry (GDPR).
+    'trace' => FALSE,
+    'send_user_data' => FALSE,
+    'send_request_body' => FALSE,
+  ];
+  foreach ($settings as $key => $value) {
+    $config->set($key, $value);
+  }
+  $config->save();
+}

@@ -1,0 +1,7 @@
+name: Raven EdW
+type: module
+description: Sentry defaults for sites deployed in release directories.
+package: Development
+core_version_requirement: ^10 || ^11 || ^12
+dependencies:
+  - raven:raven

@@ -1,0 +1,6 @@
+services:
+  raven_edw.options_subscriber:
+    class: Drupal\raven_edw\EventSubscriber\OptionsSubscriber
+    arguments: ['%app.root%']
+    tags:
+      - { name: event_subscriber }
